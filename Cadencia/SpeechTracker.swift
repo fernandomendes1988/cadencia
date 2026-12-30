@@ -59,7 +59,7 @@ final class SpeechTracker: ObservableObject {
 
     /// Chamado pela thread de áudio da câmera.
     func append(_ buffer: CMSampleBuffer) {
-        lock.lock(); request?.append(buffer); lock.unlock()
+        lock.lock(); request?.appendAudioSampleBuffer(buffer); lock.unlock()
     }
 
     private func beginTask() {
