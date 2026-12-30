@@ -1,0 +1,29 @@
+name: Compilar Cadencia
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar xcodegen
+        run: brew install xcodegen
+      - name: Gerar projeto
+        run: xcodegen
+      - name: Compilar (sem assinatura)
+        run: |
+          xcodebuild -project Cadencia.xcodeproj -scheme Cadencia \
+            -configuration Release -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+      - name: Empacotar .ipa
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Cadencia.app Payload/
+          zip -r Cadencia.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cadencia-ipa
+          path: Cadencia.ipa
