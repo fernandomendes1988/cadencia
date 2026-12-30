@@ -1,0 +1,24 @@
+workflows:
+  cadencia:
+    name: Cadencia
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Instalar xcodegen
+        script: brew install xcodegen
+      - name: Gerar projeto
+        script: xcodegen
+      - name: Compilar sem assinatura
+        script: |
+          xcodebuild -project Cadencia.xcodeproj -scheme Cadencia \
+            -configuration Release -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+      - name: Empacotar ipa
+        script: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Cadencia.app Payload/
+          zip -r Cadencia.ipa Payload
+    artifacts:
+      - Cadencia.ipa
